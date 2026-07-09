@@ -37,6 +37,9 @@ public:
   /// Call this object to tell the Task to resume.
   void operator()() const;
 
+  /// Discard this resume request without triggering its callback.
+  void discard() const;
+
   class Implementation;
 private:
   Resume();

@@ -33,6 +33,12 @@ void Resume::operator()() const
 }
 
 //==============================================================================
+void Resume::discard() const
+{
+  _pimpl->discard();
+}
+
+//==============================================================================
 Resume::Resume()
 {
   // Do nothing
@@ -47,6 +53,13 @@ void Resume::Implementation::trigger() const
     called = true;
     callback();
   }
+}
+
+//==============================================================================
+void Resume::Implementation::discard() const
+{
+  std::lock_guard<std::recursive_mutex> lock(mutex);
+  called = true;
 }
 
 //==============================================================================

@@ -44,6 +44,8 @@ public:
 
   void trigger() const;
 
+  void discard() const;
+
   static Resume make(std::function<void()> callback);
 
   Implementation(std::function<void()> callback);
