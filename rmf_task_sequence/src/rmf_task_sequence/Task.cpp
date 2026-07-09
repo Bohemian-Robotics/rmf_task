@@ -552,6 +552,9 @@ auto Task::Active::interrupt(std::function<void()> task_is_interrupted)
       if (!me)
         return;
 
+      if (me->_finished || me->_cancelled_on_phase.has_value())
+        return;
+
       me->_task_is_interrupted = nullptr;
       if (me->_resume_phase.has_value())
         (*me->_resume_phase)();
@@ -580,6 +583,13 @@ void Task::Active::cancel()
 
   _cancelled_on_phase = _active_phase->tag()->id();
   _prepare_cancellation_sequence(_active_stage->cancellation_sequence);
+  _task_is_interrupted = nullptr;
+  if (_resume_phase.has_value())
+  {
+    _resume_phase->discard();
+    _resume_phase = std::nullopt;
+  }
+
   _active_phase->cancel();
 }
 

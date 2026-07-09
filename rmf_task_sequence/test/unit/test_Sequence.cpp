@@ -420,4 +420,28 @@ SCENARIO("Test Event Sequences")
     CHECK(task->completed_phases().size() == 3);
     CHECK(task->pending_phases().size() == 0);
   }
+
+  WHEN("Cancel an interrupted task")
+  {
+    auto resume = task->interrupt([]() {});
+    check_status({ctrl_1_0}, rmf_task::Event::Status::Standby);
+    CHECK(task_finished_counter == 0);
+
+    task->cancel();
+    check_status({ctrl_1_0}, rmf_task::Event::Status::Canceled);
+    check_active({cancel_ctrl_0});
+    CHECK(task_finished_counter == 0);
+
+    cancel_ctrl_0->active->complete();
+    check_active({cancel_ctrl_1});
+    CHECK(task_finished_counter == 0);
+
+    cancel_ctrl_1->active->complete();
+    CHECK(task_finished_counter == 1);
+    CHECK(task->finished());
+
+    resume();
+    CHECK(task_finished_counter == 1);
+    CHECK(task->finished());
+  }
 }
